@@ -1,64 +1,69 @@
 package core.application
 
 import br.com.synchro.core.application.CreateArtifactUseCase
+import br.com.synchro.core.domain.Artifact
 import br.com.synchro.core.external.exceptions.NullContentException
-import core.domain.TestArtifact
-import infra.repositories.MockArtifactRepository
+import infra.repositories.ArtifactRepository
+import infra.repositories.MockStableVersionRepository
+import infra.services.ArtifactService
 import infra.services.MockNotificationService
 import infra.services.MockResourceService
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.LocalDateTime
 
 class CreateArtifactUseCaseTest {
-    @Test
-    fun `deve criar artefato, salvar no repositorio, enviar para o storage e notificar com sucesso`() {
-        val notificationService = MockNotificationService()
-        val artifactRepository = MockArtifactRepository()
-        val resourceService = MockResourceService()
 
-        val useCase = CreateArtifactUseCase(
+    private lateinit var notificationService: MockNotificationService
+    private lateinit var artifactService: ArtifactService
+    private lateinit var resourceService: MockResourceService
+    private lateinit var stableVersionRepository: MockStableVersionRepository
+    private lateinit var useCase: CreateArtifactUseCase
+
+    @BeforeEach
+    fun setUp() {
+        // Inicializa fakes/mocks e o use case limpos antes de CADA teste
+        notificationService = MockNotificationService()
+        artifactService = ArtifactService(ArtifactRepository())
+        resourceService = MockResourceService()
+        stableVersionRepository = MockStableVersionRepository()
+
+        useCase = CreateArtifactUseCase(
             notificationService,
-            artifactRepository,
+            artifactService,
+            stableVersionRepository,
             resourceService
         )
+    }
 
-        val artifact = TestArtifact(
-            "1",
-            "12345",
-            "isso é um teste".toByteArray(charset("UTF-8")),
+    @Test
+    fun `deve criar artefato, salvar no repositorio, enviar para o storage e notificar com sucesso`() {
+        val artifact = Artifact(
+            id = "1",
+            version = "12345",
+            content = "isso é um teste".toByteArray(),
+            dateTime = LocalDateTime.now(),
+            extension = "json"
         )
 
-        // Act (Ação)
-        val url = useCase.run(artifact)
+        val artifactReturned = useCase.run(artifact)
 
-        // Assert (Verificação de Comportamento e Orquestração)
-        // 1. Garante que retornou a URL esperada
-        assert(url == artifact.getUrl())
-
-        assert(artifactRepository.getStorage().size == 1)
-        assert(artifactRepository.getById(artifact.id) == artifact)
-
-        // 3. Garante que o use case realmente disparou a notificação
+        assert(artifactReturned.getUrl() == artifact.getUrl())
+        assert(artifactService.repository.getStorage().size == 1)
+        assert(artifactService.getById(artifact.id) == artifact)
         assert(notificationService.notifiedArtifacts.size == 1)
         assert(notificationService.notifiedArtifacts.first() == artifact)
     }
 
     @Test
     fun `Deve falhar ao criar um artefato com conteudo vazio`() {
-        val notificationService = MockNotificationService()
-        val artifactRepository = MockArtifactRepository()
-        val resourceService = MockResourceService()
-
-        val useCase = CreateArtifactUseCase(
-            notificationService,
-            artifactRepository,
-            resourceService
-        )
-
-        val artifact = TestArtifact(
-            "1",
-            "12345",
-            null,
+        val artifact = Artifact(
+            id = "1",
+            version = "12345",
+            content = null,
+            dateTime = LocalDateTime.now(),
+            extension = "json"
         )
 
         assertThrows<NullContentException> { useCase.run(artifact) }

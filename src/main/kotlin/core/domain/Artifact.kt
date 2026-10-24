@@ -1,7 +1,39 @@
 package br.com.synchro.core.domain
 
-abstract class Artifact(open val id: String, open val content: ByteArray?) {
-    abstract fun getUrl(): String
-    abstract fun getVersion(): String
-    abstract fun getType(): String
+import java.time.LocalDateTime
+
+data class Artifact(
+    val id: String,
+    val content: ByteArray?,
+    val dateTime: LocalDateTime,
+    val version: String,
+    val extension: String,
+) {
+    fun getUrl(): String {
+        return "${id}/${version}/${id}.${extension}"
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Artifact
+
+        if (id != other.id) return false
+        if (!content.contentEquals(other.content)) return false
+        if (dateTime != other.dateTime) return false
+        if (version != other.version) return false
+        if (extension != other.extension) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id.hashCode()
+        result = 31 * result + (content?.contentHashCode() ?: 0)
+        result = 31 * result + dateTime.hashCode()
+        result = 31 * result + version.hashCode()
+        result = 31 * result + extension.hashCode()
+        return result
+    }
 }

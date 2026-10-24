@@ -1,4 +1,4 @@
-package br.com.synchro.core.external
+package br.com.synchro.core.external.services
 
 import br.com.synchro.core.domain.Artifact
 

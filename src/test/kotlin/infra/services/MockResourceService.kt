@@ -1,7 +1,7 @@
 package infra.services
 
 import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.ResourceService
+import br.com.synchro.core.external.services.ResourceService
 import br.com.synchro.core.external.exceptions.ArtifactNotFoundException
 import br.com.synchro.core.external.exceptions.NullContentException
 import kotlin.collections.set
@@ -17,4 +17,8 @@ class MockResourceService : ResourceService {
 
     override fun get(bucket: String, url: String): Any =
         repository[url] ?: throw ArtifactNotFoundException()
+
+    override fun exists(bucket: String, url: String): Boolean {
+        return repository.containsKey(url)
+    }
 }

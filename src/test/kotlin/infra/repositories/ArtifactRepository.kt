@@ -1,9 +1,10 @@
 package infra.repositories
 
 import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.ArtifactRepository
+import br.com.synchro.core.external.exceptions.ArtifactNotFoundException
+import br.com.synchro.core.external.repositories.ArtifactRepository
 
-class MockArtifactRepository : ArtifactRepository {
+class ArtifactRepository : ArtifactRepository {
     private val storage = mutableMapOf<String, Artifact>()
 
     fun getStorage() = storage
@@ -15,9 +16,10 @@ class MockArtifactRepository : ArtifactRepository {
 
     override fun update(artifact: Artifact) {
         val id = artifact.id
-        if (storage.containsKey(id)) {
-            storage[id] = artifact
+        if (!storage.containsKey(id)) {
+            throw ArtifactNotFoundException("Artefato com o id: $id não encontrado")
         }
+        storage[id] = artifact
     }
 
     override fun deleteById(artifactId: String) {
