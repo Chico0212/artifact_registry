@@ -1,6 +1,6 @@
-package br.com.synchro.core.external.repositories
+package neto.francisco.core.external.repositories
 
-import br.com.synchro.core.domain.Artifact
+import neto.francisco.core.domain.Artifact
 
 interface ArtifactRepository {
     fun create(artifact: Artifact)

@@ -1,9 +1,9 @@
 package infra.services
 
-import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.services.ResourceService
-import br.com.synchro.core.external.exceptions.ArtifactNotFoundException
-import br.com.synchro.core.external.exceptions.NullContentException
+import neto.francisco.core.domain.Artifact
+import neto.francisco.core.external.services.ResourceService
+import neto.francisco.core.external.exceptions.ArtifactNotFoundException
+import neto.francisco.core.external.exceptions.NullContentException
 import kotlin.collections.set
 
 class MockResourceService : ResourceService {

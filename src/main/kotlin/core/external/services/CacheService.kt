@@ -1,4 +1,4 @@
-package br.com.synchro.core.external.services
+package neto.francisco.core.external.services
 
 interface CacheService {
     fun add(key: String, value: Any): Any

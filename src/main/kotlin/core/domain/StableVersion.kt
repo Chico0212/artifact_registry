@@ -1,4 +1,4 @@
-package br.com.synchro.core.domain
+package neto.francisco.core.domain
 
 import java.time.LocalDateTime
 

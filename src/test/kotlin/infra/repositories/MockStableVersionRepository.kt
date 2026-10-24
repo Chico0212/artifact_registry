@@ -1,7 +1,7 @@
 package infra.repositories
 
-import br.com.synchro.core.domain.StableVersion
-import br.com.synchro.core.external.repositories.StableVersionRepository
+import neto.francisco.core.domain.StableVersion
+import neto.francisco.core.external.repositories.StableVersionRepository
 
 class MockStableVersionRepository : StableVersionRepository {
     private val storage = mutableMapOf<String, StableVersion>()

@@ -1,13 +1,13 @@
-package br.com.synchro.core.application
+package neto.francisco.core.application
 
-import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.domain.StableVersion
-import br.com.synchro.core.external.repositories.ArtifactRepository
-import br.com.synchro.core.external.services.NotificationService
-import br.com.synchro.core.external.services.ResourceService
-import br.com.synchro.core.external.exceptions.NullContentException
-import br.com.synchro.core.external.repositories.StableVersionRepository
-import br.com.synchro.core.external.services.ArtifactService
+import neto.francisco.core.domain.Artifact
+import neto.francisco.core.domain.StableVersion
+import neto.francisco.core.external.repositories.ArtifactRepository
+import neto.francisco.core.external.services.NotificationService
+import neto.francisco.core.external.services.ResourceService
+import neto.francisco.core.external.exceptions.NullContentException
+import neto.francisco.core.external.repositories.StableVersionRepository
+import neto.francisco.core.external.services.ArtifactService
 import java.time.LocalDateTime
 
 class UpdateArtifactUseCase(

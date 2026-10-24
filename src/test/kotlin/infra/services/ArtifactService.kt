@@ -1,7 +1,7 @@
 package infra.services
 
-import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.services.ArtifactService
+import neto.francisco.core.domain.Artifact
+import neto.francisco.core.external.services.ArtifactService
 import infra.repositories.ArtifactRepository
 
 class ArtifactService(

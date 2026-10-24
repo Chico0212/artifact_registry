@@ -1,8 +1,8 @@
 package core.application
 
-import br.com.synchro.core.application.CreateArtifactUseCase
-import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.exceptions.NullContentException
+import neto.francisco.core.application.CreateArtifactUseCase
+import neto.francisco.core.domain.Artifact
+import neto.francisco.core.external.exceptions.NullContentException
 import infra.repositories.ArtifactRepository
 import infra.repositories.MockStableVersionRepository
 import infra.services.ArtifactService

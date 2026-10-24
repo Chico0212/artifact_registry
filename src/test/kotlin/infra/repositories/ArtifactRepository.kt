@@ -1,8 +1,8 @@
 package infra.repositories
 
-import br.com.synchro.core.domain.Artifact
-import br.com.synchro.core.external.exceptions.ArtifactNotFoundException
-import br.com.synchro.core.external.repositories.ArtifactRepository
+import neto.francisco.core.domain.Artifact
+import neto.francisco.core.external.exceptions.ArtifactNotFoundException
+import neto.francisco.core.external.repositories.ArtifactRepository
 
 class ArtifactRepository : ArtifactRepository {
     private val storage = mutableMapOf<String, Artifact>()

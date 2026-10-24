@@ -1,6 +1,6 @@
-package br.com.synchro.core.external.repositories
+package neto.francisco.core.external.repositories
 
-import br.com.synchro.core.domain.StableVersion
+import neto.francisco.core.domain.StableVersion
 
 interface StableVersionRepository {
     fun create(stableVersion: StableVersion)

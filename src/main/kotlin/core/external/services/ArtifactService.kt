@@ -1,6 +1,6 @@
-package br.com.synchro.core.external.services
+package neto.francisco.core.external.services
 
-import br.com.synchro.core.domain.Artifact
+import neto.francisco.core.domain.Artifact
 
 interface ArtifactService {
     fun create(artifact: Artifact)
