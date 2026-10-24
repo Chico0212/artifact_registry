@@ -3,11 +3,11 @@ package br.com.synchro.core.domain
 import java.time.LocalDateTime
 
 data class Plugin(
-    val id: String,
+    override val id: String,
     val build: String,
     val dateTime: LocalDateTime,
     override val content: ByteArray? = null
-): Artifact(content) {
+): Artifact(id, content) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

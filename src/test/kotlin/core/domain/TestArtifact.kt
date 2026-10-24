@@ -3,10 +3,10 @@ package core.domain
 import br.com.synchro.core.domain.Artifact
 
 class TestArtifact(
-    val id: String,
+    override val id: String,
     val tag: String,
     override val content: ByteArray?
-): Artifact(content) {
+): Artifact(id, content) {
     override fun getUrl(): String {
         return "$id/$tag"
     }
