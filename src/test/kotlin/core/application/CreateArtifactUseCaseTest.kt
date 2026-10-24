@@ -1,8 +1,7 @@
 package core.application
 
-import neto.francisco.core.application.CreateArtifactUseCase
-import neto.francisco.core.domain.Artifact
-import neto.francisco.core.external.exceptions.NullContentException
+import core.domain.Artifact
+import core.external.exceptions.NullContentException
 import infra.repositories.ArtifactRepository
 import infra.repositories.MockStableVersionRepository
 import infra.services.ArtifactService

@@ -1,12 +1,12 @@
-package neto.francisco.core.application
+package core.application
 
-import neto.francisco.core.domain.Artifact
-import neto.francisco.core.domain.StableVersion
-import neto.francisco.core.external.services.NotificationService
-import neto.francisco.core.external.services.ResourceService
-import neto.francisco.core.external.exceptions.NullContentException
-import neto.francisco.core.external.repositories.StableVersionRepository
-import neto.francisco.core.external.services.ArtifactService
+import core.domain.Artifact
+import core.domain.StableVersion
+import core.external.services.NotificationService
+import core.external.services.ResourceService
+import core.external.exceptions.NullContentException
+import core.external.repositories.StableVersionRepository
+import core.external.services.ArtifactService
 import java.time.LocalDateTime
 
 class CreateArtifactUseCase(

@@ -1,6 +1,6 @@
-package neto.francisco.core.external.repositories
+package core.external.repositories
 
-import neto.francisco.core.domain.Artifact
+import core.domain.Artifact
 
 interface ArtifactRepository {
     fun create(artifact: Artifact)

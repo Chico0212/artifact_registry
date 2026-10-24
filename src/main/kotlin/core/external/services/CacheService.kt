@@ -1,4 +1,4 @@
-package neto.francisco.core.external.services
+package core.external.services
 
 interface CacheService {
     fun add(key: String, value: Any): Any

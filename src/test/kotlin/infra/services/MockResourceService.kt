@@ -1,9 +1,9 @@
 package infra.services
 
-import neto.francisco.core.domain.Artifact
-import neto.francisco.core.external.services.ResourceService
-import neto.francisco.core.external.exceptions.ArtifactNotFoundException
-import neto.francisco.core.external.exceptions.NullContentException
+import core.domain.Artifact
+import core.external.services.ResourceService
+import core.external.exceptions.ArtifactNotFoundException
+import core.external.exceptions.NullContentException
 import kotlin.collections.set
 
 class MockResourceService : ResourceService {

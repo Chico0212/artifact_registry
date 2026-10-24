@@ -1,6 +1,6 @@
-package neto.francisco.core.external.repositories
+package core.external.repositories
 
-import neto.francisco.core.domain.StableVersion
+import core.domain.StableVersion
 
 interface StableVersionRepository {
     fun create(stableVersion: StableVersion)

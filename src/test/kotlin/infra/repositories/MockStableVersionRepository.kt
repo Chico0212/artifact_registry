@@ -1,7 +1,7 @@
 package infra.repositories
 
-import neto.francisco.core.domain.StableVersion
-import neto.francisco.core.external.repositories.StableVersionRepository
+import core.domain.StableVersion
+import core.external.repositories.StableVersionRepository
 
 class MockStableVersionRepository : StableVersionRepository {
     private val storage = mutableMapOf<String, StableVersion>()

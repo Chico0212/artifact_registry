@@ -1,6 +1,6 @@
-package neto.francisco.core.external.services
+package core.external.services
 
-import neto.francisco.core.domain.Artifact
+import core.domain.Artifact
 
 interface NotificationService {
     fun notify(artifact: Artifact)

@@ -1,4 +1,4 @@
-package neto.francisco.core.domain
+package core.domain
 
 import java.time.LocalDateTime
 

@@ -1,7 +1,7 @@
 package infra.services
 
-import neto.francisco.core.domain.Artifact
-import neto.francisco.core.external.services.ArtifactService
+import core.domain.Artifact
+import core.external.services.ArtifactService
 import infra.repositories.ArtifactRepository
 
 class ArtifactService(

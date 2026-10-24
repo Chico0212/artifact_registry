@@ -1,8 +1,8 @@
 package infra.repositories
 
-import neto.francisco.core.domain.Artifact
-import neto.francisco.core.external.exceptions.ArtifactNotFoundException
-import neto.francisco.core.external.repositories.ArtifactRepository
+import core.domain.Artifact
+import core.external.exceptions.ArtifactNotFoundException
+import core.external.repositories.ArtifactRepository
 
 class ArtifactRepository : ArtifactRepository {
     private val storage = mutableMapOf<String, Artifact>()
