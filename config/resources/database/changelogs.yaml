@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: changelogs/01-cria-artifact.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changelogs/02-cria-artifact-version.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changelogs/03-cria-artifact-stable-version.sql
+      relativeToChangelogFile: true

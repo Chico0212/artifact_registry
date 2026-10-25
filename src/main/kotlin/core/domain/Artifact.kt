@@ -4,13 +4,14 @@ import java.time.LocalDateTime
 
 data class Artifact(
     val id: String,
-    val content: ByteArray?,
+    val content: ByteArray? = null,
     val dateTime: LocalDateTime,
     val version: String,
-    val extension: String,
+    val extension: String? = null,
 ) {
-    fun getUrl(): String {
-        return "${id}/${version}/${id}.${extension}"
+    fun getObjectStorageKey(): String {
+        val ext =if (extension.isNullOrEmpty()) ".$extension"  else ""
+        return "${id}/${version}/${id}$ext"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -48,7 +48,7 @@ class CreateArtifactUseCaseTest {
 
         val artifactReturned = useCase.run(artifact)
 
-        assert(artifactReturned.getUrl() == artifact.getUrl())
+        assert(artifactReturned.getObjectStorageKey() == artifact.getObjectStorageKey())
         assert(artifactService.repository.getStorage().size == 1)
         assert(artifactService.getById(artifact.id) == artifact)
         assert(notificationService.notifiedArtifacts.size == 1)

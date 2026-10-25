@@ -11,8 +11,8 @@ class MockResourceService : ResourceService {
 
     override fun add(artifact: Artifact): String {
         val body = artifact.content ?: throw NullContentException()
-        repository[artifact.getUrl()] = body
-        return artifact.getUrl()
+        repository[artifact.getObjectStorageKey()] = body
+        return artifact.getObjectStorageKey()
     }
 
     override fun get(bucket: String, url: String): Any =

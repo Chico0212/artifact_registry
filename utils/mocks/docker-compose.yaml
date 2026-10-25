@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: artifact-postgres
+    networks:
+      - artifact-network
+    environment:
+      POSTGRES_DB: artifact_registry_database
+      POSTGRES_USER: francisco
+      POSTGRES_PASSWORD: neto
+    ports:
+      - "25432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U francisco -d artifact_registry_database" ]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: artifact-pgadmin
+    networks:
+      - artifact-network
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "25050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: artifact-seaweedfs
+    networks:
+      - artifact-network
+    command: >
+      server -dir=/data -s3
+      -s3.config=/etc/seaweedfs/s3.json
+      -master.volumeSizeLimitMB=1024
+    ports:
+      - "28333:8333"   # API S3
+      - "29333:9333"   # master (UI)
+      - "28888:8888"   # filer (UI)
+    volumes:
+      - seaweed-data:/data
+      - ./config/seaweed/s3.json:/etc/seaweedfs/s3.json:ro
+
+  create-bucket:
+    image: amazon/aws-cli:latest
+    container_name: create-artifact-bucket
+    networks:
+      - artifact-network
+    depends_on:
+      - seaweedfs
+    environment:
+      AWS_ACCESS_KEY_ID: francisco.neto.key
+      AWS_SECRET_ACCESS_KEY: francisco.neto.sercet.key
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until aws --endpoint-url http://seaweedfs:8333 s3 ls >/dev/null 2>&1; do
+          echo "aguardando seaweedfs..."; sleep 2
+        done
+        aws --endpoint-url http://seaweedfs:8333 s3 mb s3://artifacts || true
+    restart: "no"
+
+volumes:
+  postgres-data:
+  seaweed-data:
+  pgadmin-data:
+
+networks:
+  artifact-network:
+    name: artifact-network
+    driver: bridge
