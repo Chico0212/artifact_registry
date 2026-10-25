@@ -3,11 +3,9 @@ package core.external.repositories
 import core.domain.StableVersion
 
 interface StableVersionRepository {
-    fun create(stableVersion: StableVersion)
+    fun promote(stableVersion: StableVersion)
 
-    fun update(stableVersion: StableVersion)
+    fun findStableVersion(artifactId: String): StableVersion?
 
-    fun getById(artifactId: String): StableVersion?
-
-    fun getAll(): List<StableVersion>
+    fun findAll(): List<StableVersion>
 }

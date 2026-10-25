@@ -2,35 +2,35 @@ package core.application
 
 import core.domain.Artifact
 import core.external.exceptions.NullContentException
-import infra.repositories.ArtifactRepository
+import infra.repositories.MockArtifactRepository
 import infra.repositories.MockStableVersionRepository
-import infra.services.ArtifactService
 import infra.services.MockNotificationService
 import infra.services.MockResourceService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertNotNull
 import org.junit.jupiter.api.assertThrows
-import java.time.LocalDateTime
+import java.time.Instant
 
 class CreateArtifactUseCaseTest {
 
     private lateinit var notificationService: MockNotificationService
-    private lateinit var artifactService: ArtifactService
+    private lateinit var artifactRepository: MockArtifactRepository
     private lateinit var resourceService: MockResourceService
     private lateinit var stableVersionRepository: MockStableVersionRepository
-    private lateinit var useCase: CreateArtifactUseCase
+    private lateinit var useCase: UploadArtifactUseCase
 
     @BeforeEach
     fun setUp() {
         // Inicializa fakes/mocks e o use case limpos antes de CADA teste
         notificationService = MockNotificationService()
-        artifactService = ArtifactService(ArtifactRepository())
+        artifactRepository = MockArtifactRepository()
         resourceService = MockResourceService()
         stableVersionRepository = MockStableVersionRepository()
 
-        useCase = CreateArtifactUseCase(
+        useCase = UploadArtifactUseCase(
             notificationService,
-            artifactService,
+            artifactRepository,
             stableVersionRepository,
             resourceService
         )
@@ -41,18 +41,29 @@ class CreateArtifactUseCaseTest {
         val artifact = Artifact(
             id = "1",
             version = "12345",
-            content = "isso é um teste".toByteArray(),
-            dateTime = LocalDateTime.now(),
+            artifactDateTime = Instant.now(),
             extension = "json"
         )
 
-        val artifactReturned = useCase.run(artifact)
+        val content = "Esse conteúdo é fake".toByteArray()
 
-        assert(artifactReturned.getObjectStorageKey() == artifact.getObjectStorageKey())
-        assert(artifactService.repository.getStorage().size == 1)
-        assert(artifactService.getById(artifact.id) == artifact)
+        val artifactReturned = useCase.run(artifact, content)
+
+        assert(artifactReturned.objectStorageKey() == artifact.objectStorageKey())
+        assert(artifactRepository.getRepositorySize() == 1)
+
+        artifactRepository.find(artifact.id, artifact.version).let {
+            assertNotNull(it)
+            assert(it == artifact)
+        }
+
         assert(notificationService.notifiedArtifacts.size == 1)
         assert(notificationService.notifiedArtifacts.first() == artifact)
+
+        stableVersionRepository.findStableVersion(artifact.id).let {
+            assertNotNull(it)
+            assert(it.artifactId == artifact.id)
+        }
     }
 
     @Test
@@ -60,11 +71,12 @@ class CreateArtifactUseCaseTest {
         val artifact = Artifact(
             id = "1",
             version = "12345",
-            content = null,
-            dateTime = LocalDateTime.now(),
+            artifactDateTime = Instant.now(),
             extension = "json"
         )
 
-        assertThrows<NullContentException> { useCase.run(artifact) }
+        val emptyByteArray = ByteArray(0)
+
+        assertThrows<NullContentException> { useCase.run(artifact, emptyByteArray) }
     }
 }

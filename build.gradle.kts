@@ -16,11 +16,13 @@ repositories {
 
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
-
-    // Perfeito para o Spring Boot 4 (Spring Framework 7)
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
-
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc")
+    implementation("software.amazon.awssdk:s3:2.57.3")
+    implementation("org.springframework.kafka:spring-kafka")
+    implementation("org.springframework.boot:spring-boot-starter-jdbc") // traz HikariCP e JdbcTemplate
+    runtimeOnly("org.postgresql:postgresql")
 
     testImplementation(kotlin("test"))
 }

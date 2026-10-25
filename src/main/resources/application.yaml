@@ -1,2 +1,25 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:29092}
+  liquibase:
+    enabled: false
+
 app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
+  database:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:25432/artifact_registry_database}
+    username: ${DATABASE_USER:francisco}
+    password: ${DATABASE_PASSWORD:neto}
+    pool:
+      maximum-size: 10
+      minimum-idle: 2
+      connection-timeout-ms: 30000
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:28333}
+    bucket: artifacts
+    access-key: francisco.neto.key
+    secret-key: francisco.neto.secret.key
+    region: us-east-1
+  kafka:
+    topics:
+      artifact-updated: artifact-updated

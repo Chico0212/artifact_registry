@@ -3,13 +3,13 @@ package core.external.repositories
 import core.domain.Artifact
 
 interface ArtifactRepository {
-    fun create(artifact: Artifact)
+    fun add(artifact: Artifact)
 
-    fun update(artifact: Artifact)
+    fun delete(artifactId: String, artifactVersion: String)
 
-    fun deleteById(artifactId: String)
+    fun findVersions(artifactId: String): List<Artifact>
 
-    fun getById(artifactId: String): Artifact?
+    fun find(artifactId: String, artifactVersion: String): Artifact?
 
-    fun getAll(): List<Artifact>
+    fun findAll(): List<Artifact>
 }

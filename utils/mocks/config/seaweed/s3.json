@@ -5,7 +5,7 @@
       "credentials": [
         {
           "accessKey": "francisco.neto.key",
-          "secretKey": "francisco.neto.sercet.key"
+          "secretKey": "francisco.neto.secret.key"
         }
       ],
       "actions": ["Admin", "Read", "Write", "List", "Tagging"]

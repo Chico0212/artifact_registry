@@ -1,10 +1,9 @@
 package core.domain
 
-import java.time.LocalDateTime
+import java.time.Instant
 
 data class StableVersion(
     val version: String,
     val artifactId: String,
-    val artifactDateTime: LocalDateTime,
-    val lastModified: LocalDateTime,
+    val lastModified: Instant,
 )
