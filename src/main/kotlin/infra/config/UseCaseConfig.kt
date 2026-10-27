@@ -1,6 +1,7 @@
 package infra.config
 
 import core.application.DownloadArtifactUseCase
+import core.application.RollbackArtifactUseCase
 import core.application.UploadArtifactUseCase
 import core.external.repositories.ArtifactRepository
 import core.external.repositories.StableVersionRepository
@@ -18,25 +19,32 @@ class UseCaseConfig {
         artifactRepository: ArtifactRepository,
         stableVersionRepository: StableVersionRepository,
         resourceService: ResourceService
-    ): UploadArtifactUseCase {
-        return UploadArtifactUseCase(
-            notificationService = notificationService,
-            artifactRepository = artifactRepository,
-            stableVersionRepository = stableVersionRepository,
-            resourceService = resourceService
-        )
-    }
+    ): UploadArtifactUseCase = UploadArtifactUseCase(
+        notificationService = notificationService,
+        artifactRepository = artifactRepository,
+        stableVersionRepository = stableVersionRepository,
+        resourceService = resourceService
+    )
 
     @Bean
     fun downloadArtifactUseCase(
         resourceService: ResourceService,
         stableVersionRepository: StableVersionRepository,
         artifactRepository: ArtifactRepository,
-    ): DownloadArtifactUseCase {
-        return DownloadArtifactUseCase(
-            stableVersionRepository = stableVersionRepository,
-            artifactRepository = artifactRepository,
-            resourceService = resourceService
-        )
-    }
+    ): DownloadArtifactUseCase = DownloadArtifactUseCase(
+        stableVersionRepository = stableVersionRepository,
+        artifactRepository = artifactRepository,
+        resourceService = resourceService
+    )
+
+    @Bean
+    fun rollbackArtifactUseCase(
+        stableVersionRepository: StableVersionRepository,
+        artifactRepository: ArtifactRepository,
+        notificationService: NotificationService,
+    ): RollbackArtifactUseCase = RollbackArtifactUseCase(
+        stableVersionRepository = stableVersionRepository,
+        artifactRepository = artifactRepository,
+        notificationService = notificationService
+    )
 }

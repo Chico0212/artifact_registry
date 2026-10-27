@@ -1,4 +1,4 @@
-package infra.services
+package mocks.services
 
 import core.domain.Artifact
 import core.external.services.NotificationService

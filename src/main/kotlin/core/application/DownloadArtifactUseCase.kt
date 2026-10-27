@@ -24,7 +24,7 @@ class DownloadArtifactUseCase(
         return artifactRepository.find(artifactId, version) ?: throw ArtifactNotFoundException("O artefato $artifactId na versão $artifactVersion não foi encontrado.")
     }
 
-    fun run(artifactId: String, artifactVersion: String? = null): DownloadableFile {
+    fun download(artifactId: String, artifactVersion: String? = null): DownloadableFile {
         val artifact = resolveVersion(artifactId, artifactVersion)
 
         val content = resourceService.get(artifact)

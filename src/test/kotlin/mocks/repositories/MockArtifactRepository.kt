@@ -1,17 +1,19 @@
-package infra.repositories
+package mocks.repositories
 
 import core.domain.Artifact
-import core.external.exceptions.ArtifactNotFoundException
 import core.external.repositories.ArtifactRepository
 
 class MockArtifactRepository : ArtifactRepository {
-    private val repository = mutableMapOf<String, Artifact>()
+    private val versions = mutableMapOf<String, Artifact>()
+    private val repository = mutableMapOf<String, MutableMap<String, Artifact>>()
 
     fun getRepositorySize() = repository.size
 
     override fun add(artifact: Artifact) {
         val id = artifact.id
-        repository[id] = artifact
+        val current = repository[id] ?: mutableMapOf()
+        current[artifact.version] = artifact
+        repository[id] = current
     }
 
     override fun delete(artifactId: String, artifactVersion: String) {
@@ -19,14 +21,17 @@ class MockArtifactRepository : ArtifactRepository {
     }
 
     override fun findVersions(artifactId: String): List<Artifact> {
-        return listOf(repository[artifactId] ?: throw ArtifactNotFoundException("Artefato $artifactId não econtrado"))
+        val current = repository[artifactId] ?: emptyMap()
+        return current.values.toList()
     }
 
     override fun find(artifactId: String, artifactVersion: String): Artifact? {
-        return repository[artifactId]
+        val current = repository[artifactId] ?: return null
+
+        return current[artifactVersion]
     }
 
     override fun findAll(): List<Artifact> {
-        return repository.values.toList()
+        return repository.values.map { it.values.toList() }.flatten()
     }
 }

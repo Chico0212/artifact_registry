@@ -1,10 +1,8 @@
-package infra.services
+package mocks.services
 
 import core.domain.Artifact
 import core.external.exceptions.ArtifactContentNotFound
 import core.external.services.ResourceService
-import core.external.exceptions.ArtifactNotFoundException
-import core.external.exceptions.NullContentException
 import kotlin.collections.set
 
 class MockResourceService : ResourceService {

@@ -2,6 +2,9 @@ package core.application
 
 import core.domain.Artifact
 import core.domain.StableVersion
+import core.external.exceptions.ArtifactContentNotFound
+import core.external.exceptions.DuplicateArtifactException
+import core.external.exceptions.DuplicateStableVersionExecption
 import core.external.exceptions.NullContentException
 import core.external.services.NotificationService
 import core.external.services.ResourceService
@@ -15,20 +18,24 @@ class UploadArtifactUseCase(
     val stableVersionRepository: StableVersionRepository,
     val resourceService: ResourceService
 ) {
-    fun run(artifact: Artifact, content: ByteArray): Artifact {
+    fun upload(artifact: Artifact, content: ByteArray): Artifact {
         if (content.isEmpty()) {
             throw NullContentException("O artefato ${artifact.id} tem conteúdo vazio, favor validar!")
         }
 
-        artifactRepository.add(artifact)
-
-        stableVersionRepository.promote(StableVersion(
-            artifact.version,
-            artifact.id,
-            Instant.now()
-        ))
-
         resourceService.put(artifact, content)
+
+        try {
+            artifactRepository.add(artifact)
+            stableVersionRepository.promote(StableVersion(
+                version = artifact.version,
+                artifactId = artifact.id,
+                lastModified = Instant.now()
+            ))
+        } catch (e: Exception) {
+            resourceService.delete(artifact)
+            throw e
+        }
 
         notificationService.notify(artifact)
 

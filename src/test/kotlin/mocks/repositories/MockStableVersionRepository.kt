@@ -1,4 +1,4 @@
-package infra.repositories
+package mocks.repositories
 
 import core.domain.StableVersion
 import core.external.repositories.StableVersionRepository

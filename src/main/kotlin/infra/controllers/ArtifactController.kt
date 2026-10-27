@@ -1,9 +1,11 @@
 package infra.controllers
 
 import core.application.DownloadArtifactUseCase
+import core.application.RollbackArtifactUseCase
 import infra.external.dto.ArtifactRequest
 import infra.external.dto.ArtifactResponse
 import core.application.UploadArtifactUseCase
+import infra.external.dto.ArtifactRollbackRequest
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.InputStreamResource
 import org.springframework.http.ContentDisposition
@@ -27,6 +29,7 @@ import java.time.LocalDateTime
 class ArtifactController(
     private val uploadArtifactUseCase: UploadArtifactUseCase,
     private val downloadArtifactUseCase: DownloadArtifactUseCase,
+    private val rollbackArtifactUseCase: RollbackArtifactUseCase,
     @Value($$"${app.base-url}") private val baseUrl: String
 ) {
 
@@ -35,7 +38,7 @@ class ArtifactController(
         val artifact = request.toDomain()
         val content = request.file.bytes
 
-        uploadArtifactUseCase.run(artifact, content)
+        uploadArtifactUseCase.upload(artifact, content)
 
         val artifactResponse = ArtifactResponse(
             artifact.id,
@@ -51,7 +54,7 @@ class ArtifactController(
         @PathVariable artifactId: String,
         @RequestParam(required = false) version: String?,
     ): ResponseEntity<InputStreamResource> {
-        val file = downloadArtifactUseCase.run(artifactId, version)
+        val file = downloadArtifactUseCase.download(artifactId, version)
 
         val disposition = ContentDisposition.attachment()
             .filename(file.fileName, StandardCharsets.UTF_8)
@@ -64,5 +67,17 @@ class ArtifactController(
                 .contentLength(file.size)
                 .body(InputStreamResource(stream))
         }
+    }
+
+    @PostMapping("/rollback")
+    fun rollbackArtifact(@ModelAttribute request: ArtifactRollbackRequest): ResponseEntity<ArtifactResponse> {
+        val artifact = rollbackArtifactUseCase.rollback(request.toDomain())
+
+        val response = ArtifactResponse(
+            id = artifact.id,
+            dateTime = LocalDateTime.now(),
+            downloadUrl = artifact.objectStorageKey()
+        )
+        return ResponseEntity.ok().body(response)
     }
 }
