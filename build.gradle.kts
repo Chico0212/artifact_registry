@@ -25,6 +25,8 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation(kotlin("test"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation(kotlin("test-junit5"))
 }
 
 tasks.test {

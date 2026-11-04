@@ -2,11 +2,13 @@ package core.application
 
 import core.domain.Artifact
 import core.domain.StableVersion
+import core.domain.Version
 import core.external.exceptions.ArtifactNotFoundException
 import core.external.services.NotificationService
 import mocks.repositories.MockArtifactRepository
 import mocks.repositories.MockStableVersionRepository
 import mocks.services.MockNotificationService
+import mocks.utils.Utils.buildArtifact
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -35,12 +37,12 @@ class RollbackArtifactUseCaseTest {
             notification
         )
 
-    private fun buildArtifact(id: String = "1", version: String = "1") = Artifact(
-        id = id,
-        version = version,
-        artifactDateTime = Instant.now(),
-        extension = "json"
-    )
+//    private fun buildArtifact(id: String = "1", version: String = "1") = Artifact(
+//        id = id,
+//        version = version,
+//        artifactDateTime = Instant.now(),
+//        extension = "json"
+//    )
 
     /** Simula o estado após dois uploads: v1 e v2 existem, e a v2 é a estável. */
     private fun seedTwoVersions(id: String = "1"): Pair<Artifact, Artifact> {
@@ -50,7 +52,7 @@ class RollbackArtifactUseCaseTest {
         artifactRepository.add(v1)
         artifactRepository.add(v2)
         stableVersionRepository.promote(
-            StableVersion(artifactId = id, version = "2", lastModified = Instant.now())
+            StableVersion(artifactId = id, version = Version.parse("2"), lastModified = Instant.now())
         )
         return v1 to v2
     }
@@ -66,7 +68,7 @@ class RollbackArtifactUseCaseTest {
         val stable = stableVersionRepository.findStableVersion(v1.id)
         assertNotNull(stable)
         assertEquals(v1.id, stable!!.artifactId)
-        assertEquals("1", stable.version)
+        assertEquals("1", stable.version.toString())
     }
 
     @Test
@@ -103,8 +105,8 @@ class RollbackArtifactUseCaseTest {
         useCase.rollback(v1)
 
         assertEquals(2, artifactRepository.getRepositorySize())
-        assertEquals(v1, artifactRepository.find(v1.id, v1.version))
-        assertEquals(v2, artifactRepository.find(v2.id, v2.version))
+        assertEquals(v1, artifactRepository.find(v1.id, v1.version.toString()))
+        assertEquals(v2, artifactRepository.find(v2.id, v2.version.toString()))
     }
 
     @Test
@@ -125,7 +127,7 @@ class RollbackArtifactUseCaseTest {
         val returned = useCase.rollback(v2)
 
         assertEquals(v2, returned)
-        assertEquals("2", stableVersionRepository.findStableVersion(v2.id)!!.version)
+        assertEquals("2", stableVersionRepository.findStableVersion(v2.id)!!.version.toString())
         assertEquals(1, stableVersionRepository.findAll().size)
     }
 
@@ -136,8 +138,8 @@ class RollbackArtifactUseCaseTest {
 
         useCase.rollback(a1)
 
-        assertEquals("1", stableVersionRepository.findStableVersion("A")!!.version)
-        assertEquals("2", stableVersionRepository.findStableVersion("B")!!.version)
+        assertEquals("1", stableVersionRepository.findStableVersion("A")!!.version.toString())
+        assertEquals("2", stableVersionRepository.findStableVersion("B")!!.version.toString())
     }
 
     // ---------- Falhas ----------
@@ -172,7 +174,7 @@ class RollbackArtifactUseCaseTest {
         assertThrows<ArtifactNotFoundException> { useCase.rollback(missing) }
 
         // a versão estável anterior permanece intacta
-        assertEquals("2", stableVersionRepository.findStableVersion("1")!!.version)
+        assertEquals("2", stableVersionRepository.findStableVersion("1")!!.version.toString())
         assertTrue(notificationService.notifiedArtifacts.isEmpty())
     }
 

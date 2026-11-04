@@ -23,6 +23,9 @@ class UploadArtifactUseCase(
             throw NullContentException("O artefato ${artifact.id} tem conteúdo vazio, favor validar!")
         }
 
+        artifactRepository.find(artifact.id, artifact.version.toString())
+            ?.let { throw DuplicateArtifactException("O artefato ${artifact.id} já possui a versão ${artifact.version}, favor informar uma nova versão!") }
+
         resourceService.put(artifact, content)
 
         try {
@@ -32,8 +35,7 @@ class UploadArtifactUseCase(
                 artifactId = artifact.id,
                 lastModified = Instant.now()
             ))
-        } catch (e: Exception) {
-            resourceService.delete(artifact)
+        } catch (e: DuplicateArtifactException) {
             throw e
         }
 

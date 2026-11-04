@@ -4,15 +4,16 @@ import core.domain.Artifact
 import core.external.repositories.ArtifactRepository
 
 class MockArtifactRepository : ArtifactRepository {
-    private val versions = mutableMapOf<String, Artifact>()
     private val repository = mutableMapOf<String, MutableMap<String, Artifact>>()
 
     fun getRepositorySize() = repository.size
 
+    fun getArtifactRepositorySize(id: String) = repository[id]?.size ?: 0
+
     override fun add(artifact: Artifact) {
         val id = artifact.id
         val current = repository[id] ?: mutableMapOf()
-        current[artifact.version] = artifact
+        current[artifact.version.toString()] = artifact
         repository[id] = current
     }
 

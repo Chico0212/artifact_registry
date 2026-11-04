@@ -1,6 +1,7 @@
 package infra.config
 
 import core.application.DownloadArtifactUseCase
+import core.application.FindArtifactMetadataUseCase
 import core.application.RollbackArtifactUseCase
 import core.application.UploadArtifactUseCase
 import core.external.repositories.ArtifactRepository
@@ -46,5 +47,14 @@ class UseCaseConfig {
         stableVersionRepository = stableVersionRepository,
         artifactRepository = artifactRepository,
         notificationService = notificationService
+    )
+
+    @Bean
+    fun listArtifactsUseCase(
+        stableVersionRepository: StableVersionRepository,
+        artifactRepository: ArtifactRepository,
+    ): FindArtifactMetadataUseCase = FindArtifactMetadataUseCase(
+        stableVersionRepository = stableVersionRepository,
+        artifactRepository = artifactRepository,
     )
 }

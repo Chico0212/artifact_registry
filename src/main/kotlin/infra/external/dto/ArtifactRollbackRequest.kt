@@ -1,6 +1,8 @@
 package infra.external.dto
 
 import core.domain.Artifact
+import core.domain.Channel
+import core.domain.Version
 import java.time.OffsetDateTime
 
 data class ArtifactRollbackRequest(
@@ -11,7 +13,11 @@ data class ArtifactRollbackRequest(
     fun toDomain(): Artifact =
         Artifact(
             id = id,
-            version = version,
-            artifactDateTime = dateTime.toInstant()
+            version = Version.parse(version),
+            artifactDateTime = dateTime.toInstant(),
+            channel = Channel.STABLE,
+            artifactFileName = null,
+            extension = null,
+            type = ""
         )
 }

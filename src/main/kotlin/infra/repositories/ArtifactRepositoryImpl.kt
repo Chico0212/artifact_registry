@@ -28,7 +28,7 @@ class ArtifactRepositoryImpl(
     override fun add(artifact: Artifact) {
         val params = MapSqlParameterSource()
             .addValue("id", artifact.id)
-            .addValue("version", artifact.version)
+            .addValue("version", artifact.version.toString())
             .addValue("extension", artifact.extension)
             .addValue("object_key", artifact.objectStorageKey())
             .addValue(

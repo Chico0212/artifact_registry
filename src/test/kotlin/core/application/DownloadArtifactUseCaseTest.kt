@@ -1,18 +1,18 @@
 package core.application
 
-import core.domain.Artifact
+import core.domain.Version
 import core.external.exceptions.ArtifactNotFoundException
 import core.external.exceptions.StableVersionNotFoundException
 import mocks.repositories.MockArtifactRepository
 import mocks.repositories.MockStableVersionRepository
 import mocks.services.MockNotificationService
 import mocks.services.MockResourceService
+import mocks.utils.Utils.buildArtifact
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.time.Instant
 
 class DownloadArtifactUseCaseTest {
 
@@ -47,13 +47,6 @@ class DownloadArtifactUseCaseTest {
         )
     }
 
-    private fun buildArtifact(id: String = "1", version: String = "12345") = Artifact(
-        id = id,
-        version = version,
-        artifactDateTime = Instant.now(),
-        extension = "json"
-    )
-
     @Test
     fun `deve baixar o artefato na versao informada com nome, tamanho e conteudo corretos`() {
         val artifact = buildArtifact()
@@ -62,7 +55,7 @@ class DownloadArtifactUseCaseTest {
 
         val file = useCase.download(artifact.id, artifact.version)
 
-        assertEquals(artifact.id, file.fileName)
+        assertEquals("${artifact.id}.${artifact.extension}", file.fileName)
         assertEquals(content.size.toLong(), file.size)
         assertTrue(content.contentEquals(file.content))
     }
@@ -75,7 +68,7 @@ class DownloadArtifactUseCaseTest {
 
         val file = useCase.download(artifact.id)
 
-        assertEquals(artifact.id, file.fileName)
+        assertEquals("${artifact.id}.${artifact.extension}", file.fileName)
         assertEquals(content.size.toLong(), file.size)
         assertTrue(content.contentEquals(file.content))
     }
@@ -108,12 +101,12 @@ class DownloadArtifactUseCaseTest {
         val artifact = buildArtifact()
         uploadUseCase.upload(artifact, "conteúdo".toByteArray())
 
-        assertThrows<ArtifactNotFoundException> { useCase.download(artifact.id, "versao-inexistente") }
+        assertThrows<ArtifactNotFoundException> { useCase.download(artifact.id, Version.parse("versao-inexistente")) }
     }
 
     @Test
     fun `deve lancar ArtifactNotFoundException quando o artefato informado nao existir`() {
-        assertThrows<ArtifactNotFoundException> { useCase.download("artefato-inexistente", "12345") }
+        assertThrows<ArtifactNotFoundException> { useCase.download("artefato-inexistente", Version.parse("12345")) }
     }
 
     @Test
@@ -121,6 +114,6 @@ class DownloadArtifactUseCaseTest {
         // Não existe nenhum artefato/versão estável: se o use case tentasse resolver a versão
         // estável, lançaria StableVersionNotFoundException. Como a versão foi informada,
         // o esperado é ArtifactNotFoundException.
-        assertThrows<ArtifactNotFoundException> { useCase.download("1", "12345") }
+        assertThrows<ArtifactNotFoundException> { useCase.download("1", Version.parse("12345")) }
     }
 }

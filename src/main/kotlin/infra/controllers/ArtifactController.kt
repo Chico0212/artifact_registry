@@ -1,10 +1,12 @@
 package infra.controllers
 
 import core.application.DownloadArtifactUseCase
+import core.application.FindArtifactMetadataUseCase
 import core.application.RollbackArtifactUseCase
 import infra.external.dto.ArtifactRequest
 import infra.external.dto.ArtifactResponse
 import core.application.UploadArtifactUseCase
+import core.domain.Version
 import infra.external.dto.ArtifactRollbackRequest
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.InputStreamResource
@@ -30,6 +32,7 @@ class ArtifactController(
     private val uploadArtifactUseCase: UploadArtifactUseCase,
     private val downloadArtifactUseCase: DownloadArtifactUseCase,
     private val rollbackArtifactUseCase: RollbackArtifactUseCase,
+    private val findArtifactMetadataUseCase: FindArtifactMetadataUseCase,
     @Value($$"${app.base-url}") private val baseUrl: String
 ) {
 
@@ -40,11 +43,7 @@ class ArtifactController(
 
         uploadArtifactUseCase.upload(artifact, content)
 
-        val artifactResponse = ArtifactResponse(
-            artifact.id,
-            LocalDateTime.now(),
-            "$baseUrl/api/artifacts/download/${artifact.id}",
-        )
+        val artifactResponse = ArtifactResponse.fromModel(artifact, baseUrl)
 
         return ResponseEntity.status(HttpStatus.CREATED).body(artifactResponse)
     }
@@ -54,7 +53,7 @@ class ArtifactController(
         @PathVariable artifactId: String,
         @RequestParam(required = false) version: String?,
     ): ResponseEntity<InputStreamResource> {
-        val file = downloadArtifactUseCase.download(artifactId, version)
+        val file = downloadArtifactUseCase.download(artifactId, Version.parse(version))
 
         val disposition = ContentDisposition.attachment()
             .filename(file.fileName, StandardCharsets.UTF_8)
@@ -76,8 +75,24 @@ class ArtifactController(
         val response = ArtifactResponse(
             id = artifact.id,
             dateTime = LocalDateTime.now(),
-            downloadUrl = artifact.objectStorageKey()
+            downloadUrl = artifact.objectStorageKey(),
+            version = artifact.version.toString()
         )
         return ResponseEntity.ok().body(response)
+    }
+
+    @GetMapping
+    fun listAllArtifacts(): ResponseEntity<List<ArtifactResponse>> {
+        val response = findArtifactMetadataUseCase.listArtifacts().map { artifact ->
+            ArtifactResponse.fromModel(artifact, baseUrl)
+        }
+
+        return ResponseEntity.ok().body(response)
+    }
+
+    @GetMapping("/{artifactId}")
+    fun findArtifactMetadata(@PathVariable artifactId: String): ResponseEntity<ArtifactResponse> {
+        val artifact = findArtifactMetadataUseCase.findArtifactMetadata(artifactId)
+        return ResponseEntity.ok().body(ArtifactResponse.fromModel(artifact, baseUrl))
     }
 }

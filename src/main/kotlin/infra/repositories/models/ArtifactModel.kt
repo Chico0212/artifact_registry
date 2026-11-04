@@ -1,6 +1,8 @@
 package infra.repositories.models
 
 import core.domain.Artifact
+import core.domain.Channel
+import core.domain.Version
 import java.time.OffsetDateTime
 
 internal data class ArtifactModel(
@@ -12,8 +14,11 @@ internal data class ArtifactModel(
 ) {
     fun toDomain() = Artifact(
         id = artifactId,
-        version = version,
+        version = Version.parse(version),
         extension = extension,
         artifactDateTime = artifactTimestamp.toInstant(),
+        channel = Channel.STABLE,
+        artifactFileName = "TODO()",
+        type = "TODO()",
     )
 }

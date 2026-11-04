@@ -2,6 +2,24 @@ databaseChangeLog:
   - include:
       file: changelogs/01-cria-artifact.sql
       relativeToChangelogFile: true
+      author: Francisco Neto
   - include:
       file: changelogs/02-cria-artifact-stable-version.sql
       relativeToChangelogFile: true
+      author: Francisco Neto
+#  - include:
+#      file: changelogs/03-evolui-artifact.sql
+#      relativeToChangelogFile: true
+#      author: Francisco Neto
+#  - include:
+#      file: changelogs/04-cria-channel-version.sql
+#      relativeToChangelogFile: true
+#      author: Francisco Neto
+#  - include:
+#      file: changelogs/05-cria-promotion-history.sql
+#      relativeToChangelogFile: true
+#      author: Francisco Neto
+#  - include:
+#      file: changelogs/06-cria-outbox-event.sql
+#      relativeToChangelogFile: true
+#      author: Francisco Neto

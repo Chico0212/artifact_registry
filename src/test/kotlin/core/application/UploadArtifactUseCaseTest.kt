@@ -1,12 +1,14 @@
 package core.application
 
 import core.domain.Artifact
+import core.external.exceptions.DuplicateArtifactException
 import core.external.exceptions.NullContentException
 import core.external.services.ResourceService
 import mocks.repositories.MockArtifactRepository
 import mocks.repositories.MockStableVersionRepository
 import mocks.services.MockNotificationService
 import mocks.services.MockResourceService
+import mocks.utils.Utils.buildArtifact
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -38,15 +40,6 @@ class UploadArtifactUseCaseTest {
             resource
         )
 
-    private fun buildArtifact(id: String = "1", version: String = "12345") = Artifact(
-        id = id,
-        version = version,
-        artifactDateTime = Instant.now(),
-        extension = "json"
-    )
-
-    // ---------- Sucesso ----------
-
     @Test
     fun `deve salvar no repositorio, enviar ao storage, promover versao estavel e notificar`() {
         val artifact = buildArtifact()
@@ -58,7 +51,7 @@ class UploadArtifactUseCaseTest {
 
         // repositório
         assertEquals(1, artifactRepository.getRepositorySize())
-        assertEquals(artifact, artifactRepository.find(artifact.id, artifact.version))
+        assertEquals(artifact, artifactRepository.find(artifact.id, artifact.version.toString()))
 
         // storage: existe e o conteúdo é o mesmo que foi enviado
         assertTrue(resourceService.exists(artifact))
@@ -82,8 +75,8 @@ class UploadArtifactUseCaseTest {
         useCase.upload(v1, "v1".toByteArray())
         useCase.upload(v2, "v2".toByteArray())
 
-        assertEquals(2, artifactRepository.getRepositorySize())
-        assertEquals("2", stableVersionRepository.findStableVersion("1")!!.version)
+        assertEquals(2, artifactRepository.getArtifactRepositorySize(v1.id))
+        assertEquals("2", stableVersionRepository.findStableVersion("1")!!.version.toString())
         assertEquals(1, stableVersionRepository.findAll().size) // continua 1 estável por artefato
         assertEquals(listOf(v1, v2), notificationService.notifiedArtifacts)
     }
@@ -121,8 +114,27 @@ class UploadArtifactUseCaseTest {
         }
 
         assertTrue(notificationService.notifiedArtifacts.isEmpty())
-        // Este assert falha com a ordem atual do use case (add/promote antes do put):
         assertNull(stableVersionRepository.findStableVersion(artifact.id))
         assertEquals(0, artifactRepository.getRepositorySize())
+    }
+
+    @Test
+    fun `garante que uma versão duplicada não destrua uma versão atual após erros`() {
+        val artifact = buildArtifact()
+        val content = "Esse conteudo é um teste".toByteArray(Charsets.UTF_8)
+
+        useCase.upload(artifact, content)
+
+        assertEquals(1, artifactRepository.getArtifactRepositorySize(artifact.id))
+        assertEquals(listOf(artifact), notificationService.notifiedArtifacts)
+        assertTrue(resourceService.exists(artifact))
+
+        assertThrows<DuplicateArtifactException> {
+            useCase.upload(artifact, "conteudo".toByteArray())
+        }
+
+        assertEquals(1, artifactRepository.getArtifactRepositorySize(artifact.id))
+        assertEquals(listOf(artifact), notificationService.notifiedArtifacts)
+        assertTrue(resourceService.exists(artifact))
     }
 }

@@ -1,6 +1,7 @@
 package infra.repositories.models
 
 import core.domain.StableVersion
+import core.domain.Version
 import java.time.OffsetDateTime
 
 internal data class StableVersionModel(
@@ -11,7 +12,7 @@ internal data class StableVersionModel(
     fun toDomain() =
         StableVersion(
             artifactId = artifactId,
-            version = version,
+            version = Version.parse(version),
             lastModified = lastModifiedTimestamp.toInstant()
         )
 }
