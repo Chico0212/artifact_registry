@@ -18,7 +18,10 @@ class MockArtifactRepository : ArtifactRepository {
     }
 
     override fun delete(artifactId: String, artifactVersion: String) {
-        repository.remove(artifactId)
+        repository[artifactId]?.let { versions ->
+            versions.remove(artifactVersion)
+            if (versions.isEmpty()) repository.remove(artifactId)
+        }
     }
 
     override fun findVersions(artifactId: String): List<Artifact> {

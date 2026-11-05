@@ -1,5 +1,6 @@
 package core.application
 
+import core.domain.StableVersion
 import core.domain.Version
 import core.external.exceptions.ArtifactNotFoundException
 import core.external.exceptions.StableVersionNotFoundException
@@ -9,10 +10,12 @@ import mocks.services.MockNotificationService
 import mocks.services.MockResourceService
 import mocks.utils.Utils.buildArtifact
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import java.time.Instant
 
 class DownloadArtifactUseCaseTest {
 
@@ -93,7 +96,8 @@ class DownloadArtifactUseCaseTest {
 
     @Test
     fun `deve lancar StableVersionNotFoundException quando nao informar versao e nao existir versao estavel`() {
-        assertThrows<StableVersionNotFoundException> { useCase.download("artefato-inexistente") }
+        val ex = assertThrows<StableVersionNotFoundException> { useCase.download("artefato-inexistente") }
+        assertTrue(ex.message!!.contains("artefato-inexistente"))
     }
 
     @Test
@@ -116,4 +120,32 @@ class DownloadArtifactUseCaseTest {
         // o esperado é ArtifactNotFoundException.
         assertThrows<ArtifactNotFoundException> { useCase.download("1", Version.parse("12345")) }
     }
+    @Test
+    fun `deve usar artifactFileName como nome do arquivo quando informado`() {
+        val artifact = buildArtifact(artifactFileName = "custom.bin")
+        uploadUseCase.upload(artifact, "conteúdo".toByteArray())
+
+        assertEquals("custom.bin", useCase.download(artifact.id).fileName)
+    }
+
+    @Test
+    fun `deve usar somente o id como nome quando nao ha extensao nem artifactFileName`() {
+        val artifact = buildArtifact(extension = null)
+        uploadUseCase.upload(artifact, "conteúdo".toByteArray())
+
+        assertEquals(artifact.id, useCase.download(artifact.id).fileName)
+    }
+
+    @Test
+    fun `deve informar a versao resolvida quando a estavel aponta para versao sem metadado`() {
+        stableVersionRepository.promote(
+            StableVersion(version = Version.parse("7"), artifactId = "app", lastModified = Instant.now())
+        )
+
+        val ex = assertThrows<ArtifactNotFoundException> { useCase.download("app") }
+
+        assertTrue(ex.message!!.contains("7"))
+        assertFalse(ex.message!!.contains("null"))
+    }
+
 }

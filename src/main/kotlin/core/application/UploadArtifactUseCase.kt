@@ -2,14 +2,13 @@ package core.application
 
 import core.domain.Artifact
 import core.domain.StableVersion
-import core.external.exceptions.ArtifactContentNotFound
 import core.external.exceptions.DuplicateArtifactException
-import core.external.exceptions.DuplicateStableVersionExecption
 import core.external.exceptions.NullContentException
 import core.external.services.NotificationService
 import core.external.services.ResourceService
 import core.external.repositories.ArtifactRepository
 import core.external.repositories.StableVersionRepository
+import org.slf4j.LoggerFactory
 import java.time.Instant
 
 class UploadArtifactUseCase(
@@ -18,6 +17,8 @@ class UploadArtifactUseCase(
     val stableVersionRepository: StableVersionRepository,
     val resourceService: ResourceService
 ) {
+    private val log = LoggerFactory.getLogger(UploadArtifactUseCase::class.java)
+
     fun upload(artifact: Artifact, content: ByteArray): Artifact {
         if (content.isEmpty()) {
             throw NullContentException("O artefato ${artifact.id} tem conteúdo vazio, favor validar!")
@@ -39,7 +40,11 @@ class UploadArtifactUseCase(
             throw e
         }
 
-        notificationService.notify(artifact)
+        try {
+            notificationService.notify(artifact)
+        } catch (e: Exception) {
+            log.error("Falha ao notificar artefato {} versão {}", artifact.id, artifact.version, e)
+        }
 
         return artifact
     }

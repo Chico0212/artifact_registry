@@ -15,7 +15,7 @@ class RollbackArtifactUseCase(
 ) {
     fun rollback(artifact: Artifact): Artifact {
         val currentArtifact = artifactRepository.find(artifact.id, artifact.version.toString())
-            ?: throw ArtifactNotFoundException("A versão ${artifact.version} do artefato ${artifact.id} não foi econtrada.")
+            ?: throw ArtifactNotFoundException("A versão ${artifact.version} do artefato ${artifact.id} não foi encontrada.")
 
         val currentStableVersion = StableVersion(
             artifactId = artifact.id,

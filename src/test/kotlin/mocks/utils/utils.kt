@@ -10,7 +10,7 @@ data object Utils {
         id: String = "1",
         version: String = "12345",
         channel: Channel = Channel.STABLE,
-        extension: String = "json",
+        extension: String? = "json",
         type: String = "config",
         artifactFileName: String? = null,
     ) = Artifact(

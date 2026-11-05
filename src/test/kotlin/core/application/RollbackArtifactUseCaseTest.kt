@@ -104,7 +104,7 @@ class RollbackArtifactUseCaseTest {
 
         useCase.rollback(v1)
 
-        assertEquals(2, artifactRepository.getRepositorySize())
+        assertEquals(2, artifactRepository.getArtifactRepositorySize(v1.id))
         assertEquals(v1, artifactRepository.find(v1.id, v1.version.toString()))
         assertEquals(v2, artifactRepository.find(v2.id, v2.version.toString()))
     }

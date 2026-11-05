@@ -3,6 +3,7 @@ package core.application
 import core.domain.Artifact
 import core.external.exceptions.DuplicateArtifactException
 import core.external.exceptions.NullContentException
+import core.external.services.NotificationService
 import core.external.services.ResourceService
 import mocks.repositories.MockArtifactRepository
 import mocks.repositories.MockStableVersionRepository
@@ -32,13 +33,10 @@ class UploadArtifactUseCaseTest {
         useCase = buildUseCase()
     }
 
-    private fun buildUseCase(resource: ResourceService = resourceService) =
-        UploadArtifactUseCase(
-            notificationService,
-            artifactRepository,
-            stableVersionRepository,
-            resource
-        )
+    private fun buildUseCase(
+        resource: ResourceService = resourceService,
+        notification: NotificationService = notificationService,
+    ) = UploadArtifactUseCase(notification, artifactRepository, stableVersionRepository, resource)
 
     @Test
     fun `deve salvar no repositorio, enviar ao storage, promover versao estavel e notificar`() {
@@ -125,9 +123,12 @@ class UploadArtifactUseCaseTest {
 
         useCase.upload(artifact, content)
 
+        val stableBefore = stableVersionRepository.findStableVersion(artifact.id)
+
         assertEquals(1, artifactRepository.getArtifactRepositorySize(artifact.id))
         assertEquals(listOf(artifact), notificationService.notifiedArtifacts)
         assertTrue(resourceService.exists(artifact))
+        assertArrayEquals(content, resourceService.get(artifact))
 
         assertThrows<DuplicateArtifactException> {
             useCase.upload(artifact, "conteudo".toByteArray())
@@ -136,5 +137,24 @@ class UploadArtifactUseCaseTest {
         assertEquals(1, artifactRepository.getArtifactRepositorySize(artifact.id))
         assertEquals(listOf(artifact), notificationService.notifiedArtifacts)
         assertTrue(resourceService.exists(artifact))
+        assertArrayEquals(content, resourceService.get(artifact))
+        assertEquals(stableBefore, stableVersionRepository.findStableVersion(artifact.id))
+    }
+
+    @Test
+    fun `deve concluir o upload mesmo quando a notificacao falhar`() {
+        val artifact = buildArtifact()
+        val content = "conteúdo".toByteArray()
+        val failingNotification = object : NotificationService {
+            override fun notify(artifact: Artifact) =
+                throw IllegalStateException("kafka indisponível")
+        }
+
+        val returned = buildUseCase(notification = failingNotification).upload(artifact, content)
+
+        assertEquals(artifact, returned)
+        assertEquals(artifact, artifactRepository.find(artifact.id, artifact.version.toString()))
+        assertArrayEquals(content, resourceService.get(artifact))
+        assertEquals(artifact.version, stableVersionRepository.findStableVersion(artifact.id)!!.version)
     }
 }

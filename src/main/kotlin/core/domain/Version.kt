@@ -2,7 +2,8 @@ package core.domain
 
 import core.domain.exceptions.InvalidVersionException
 
-data class Version(
+@ConsistentCopyVisibility
+data class Version private constructor (
     private val version: String,
 ) {
     override fun toString(): String = version
