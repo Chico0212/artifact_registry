@@ -26,7 +26,7 @@ class StableVersionRepositoryImpl(
     override fun promote(stableVersion: StableVersion) {
         val params = MapSqlParameterSource()
             .addValue("artifact_id", stableVersion.artifactId)
-            .addValue("version", stableVersion.version)
+            .addValue("version", stableVersion.version.toString())
             .addValue(
                 "last_modified_date",
                 OffsetDateTime.ofInstant(stableVersion.lastModified, ZoneOffset.UTC),

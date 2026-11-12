@@ -21,12 +21,12 @@ data class ArtifactRequest(
             ""
         }
 
-        return Artifact(
+        return Artifact.build(
             id = id,
             artifactDateTime = dateTime.toInstant(),
-            version = Version.parse(version),
+            version = version,
             extension = extension,
-            channel = Channel.valueOf(channel),
+            channel = channel,
             artifactFileName = originalFilename,
             type = "TODO()",
         )

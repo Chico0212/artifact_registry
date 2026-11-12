@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -53,7 +54,7 @@ class ArtifactController(
         @PathVariable artifactId: String,
         @RequestParam(required = false) version: String?,
     ): ResponseEntity<InputStreamResource> {
-        val file = downloadArtifactUseCase.download(artifactId, Version.parse(version))
+        val file = downloadArtifactUseCase.download(artifactId, version?.let { Version.parse(it) })
 
         val disposition = ContentDisposition.attachment()
             .filename(file.fileName, StandardCharsets.UTF_8)
@@ -68,7 +69,7 @@ class ArtifactController(
         }
     }
 
-    @PostMapping("/rollback")
+    @PutMapping("/rollback")
     fun rollbackArtifact(@ModelAttribute request: ArtifactRollbackRequest): ResponseEntity<ArtifactResponse> {
         val artifact = rollbackArtifactUseCase.rollback(request.toDomain())
 

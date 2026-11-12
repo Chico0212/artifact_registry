@@ -12,13 +12,12 @@ internal data class ArtifactModel(
     val artifactTimestamp: OffsetDateTime,
     val extension: String? = null,
 ) {
-    fun toDomain() = Artifact(
+    fun toDomain() = Artifact.build(
         id = artifactId,
-        version = Version.parse(version),
+        version = version,
         extension = extension,
         artifactDateTime = artifactTimestamp.toInstant(),
-        channel = Channel.STABLE,
-        artifactFileName = "TODO()",
-        type = "TODO()",
+        channel = Channel.STABLE.name,
+        type = "plugin",
     )
 }

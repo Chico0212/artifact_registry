@@ -9,13 +9,13 @@ data object Utils {
     fun buildArtifact(
         id: String = "1",
         version: String = "12345",
-        channel: Channel = Channel.STABLE,
+        channel: String = "STABLE",
         extension: String? = "json",
         type: String = "config",
         artifactFileName: String? = null,
-    ) = Artifact(
+    ) = Artifact.build(
         id = id,
-        version = Version.parse(version),
+        version = version,
         artifactDateTime = Instant.now(),
         extension = extension,
         type = type,

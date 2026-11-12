@@ -11,11 +11,11 @@ data class ArtifactRollbackRequest(
     val dateTime: OffsetDateTime
 ) {
     fun toDomain(): Artifact =
-        Artifact(
+        Artifact.build(
             id = id,
-            version = Version.parse(version),
+            version = version,
             artifactDateTime = dateTime.toInstant(),
-            channel = Channel.STABLE,
+            channel = "STABLE",
             artifactFileName = null,
             extension = null,
             type = ""

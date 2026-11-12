@@ -103,6 +103,9 @@ Ordenado do **mais grave e simples** para o **menos grave e complexo**. Cada ite
 **Entrega:** `03-evolui-artifact.sql`, `04-cria-channel-version.sql`, `05-cria-promotion-history.sql` (e `06-cria-outbox-event.sql` só se D1 = agora).
 
 **Passos**
+
+> Validar se versionaremos o filename do artefato no banco pra deixar mais consistente ainda a solução
+
 1. Adicionar os changesets ao changelog master, **depois** dos dois existentes. Nunca editar um changeset já aplicado (o Liquibase acusa checksum diferente).
 2. Testar em dois cenários com Testcontainers (Postgres): banco vazio e banco com dados do esquema antigo (`stable_version` populada).
 3. Conferir que a linha-base em `promotion_history` foi criada e que `stable_version` sumiu.

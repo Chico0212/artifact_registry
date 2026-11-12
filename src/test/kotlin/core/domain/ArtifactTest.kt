@@ -16,28 +16,12 @@ class ArtifactTest {
 
     private companion object {
         // TODO: ajuste para um valor que Channel.fromEntry aceite no seu projeto
-        const val VALID_CHANNEL = "stable"
+        const val VALID_CHANNEL = "STABLE"
         const val VALID_VERSION = "1.4.0"
         val NOW: Instant = Instant.parse("2025-01-01T00:00:00Z")
     }
 
     private fun artifact(
-        id: String = "app",
-        version: String = VALID_VERSION,
-        artifactFileName: String? = null,
-        extension: String? = null,
-        type: String = "application",
-    ) = Artifact(
-        id = id,
-        artifactDateTime = NOW,
-        version = Version.parse(version),
-        channel = Channel.fromEntry(VALID_CHANNEL),
-        artifactFileName = artifactFileName,
-        extension = extension,
-        type = type,
-    )
-
-    private fun build(
         id: String = "app",
         version: String = VALID_VERSION,
         channel: String = VALID_CHANNEL,
@@ -115,7 +99,7 @@ class ArtifactTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = ["", " ", "j/ar", ".jar", "jar.", "tar..gz", "ja r", "..", "j\\ar", "../x"])
+        @ValueSource(strings = ["j/ar", "jar.", "tar..gz", "ja r", "..", "j\\ar", "../x"])
         fun `rejeita extensoes invalidas`(ext: String) {
             assertFailsWith<InvalidArtifactException> { artifact(extension = ext) }
         }
@@ -136,7 +120,7 @@ class ArtifactTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = ["", " ", "../x", "../../x", "a/b", "/abs", "a\\b", ".hidden", "a b"])
+        @ValueSource(strings = ["../x", "../../x", "a/b", "/abs", "a\\b", ".hidden", "a b"])
         fun `rejeita nomes de arquivo invalidos (path traversal incluso)`(name: String) {
             assertFailsWith<InvalidArtifactException> { artifact(artifactFileName = name) }
         }
@@ -244,49 +228,49 @@ class ArtifactTest {
 
         @Test
         fun `converte version e channel de string para os tipos do dominio`() {
-            val a = build()
+            val a = artifact()
             assertEquals(Version.parse(VALID_VERSION), a.version)
             assertEquals(Channel.fromEntry(VALID_CHANNEL), a.channel)
         }
 
         @Test
         fun `remove ponto inicial da extensao`() {
-            assertEquals("jar", build(extension = ".jar").extension)
+            assertEquals("jar", artifact(extension = ".jar").extension)
         }
 
         @Test
         fun `aplica trim na extensao`() {
-            assertEquals("jar", build(extension = "  jar ").extension)
+            assertEquals("jar", artifact(extension = "  jar ").extension)
         }
 
         @Test
         fun `preserva pontos internos da extensao`() {
-            assertEquals("tar.gz", build(extension = "tar.gz").extension)
-            assertEquals("tar.gz", build(extension = ".tar.gz").extension)
+            assertEquals("tar.gz", artifact(extension = "tar.gz").extension)
+            assertEquals("tar.gz", artifact(extension = ".tar.gz").extension)
         }
 
         @ParameterizedTest
         @ValueSource(strings = ["", " ", "   ", "."])
         fun `extensao em branco ou so ponto vira null`(ext: String) {
-            assertNull(build(extension = ext).extension)
+            assertNull(artifact(extension = ext).extension)
         }
 
         @ParameterizedTest
         @ValueSource(strings = ["", " ", "   "])
         fun `artifactFileName em branco vira null`(name: String) {
-            assertNull(build(artifactFileName = name).artifactFileName)
+            assertNull(artifact(artifactFileName = name).artifactFileName)
         }
 
         @Test
         fun `artifactFileName nulo continua nulo e nome e calculado por fileName`() {
-            val a = build(extension = ".jar")
+            val a = artifact(extension = ".jar")
             assertNull(a.artifactFileName)
             assertEquals("app.jar", a.fileName())
         }
 
         @Test
         fun `mantem artifactFileName informado`() {
-            assertEquals("custom.bin", build(artifactFileName = "custom.bin").artifactFileName)
+            assertEquals("custom.bin", artifact(artifactFileName = "custom.bin").artifactFileName)
         }
     }
 
@@ -295,41 +279,41 @@ class ArtifactTest {
 
         @Test
         fun `rejeita id invalido`() {
-            assertFailsWith<InvalidArtifactException> { build(id = "../x") }
+            assertFailsWith<InvalidArtifactException> { artifact(id = "../x") }
         }
 
         @ParameterizedTest
         @ValueSource(strings = ["..jar", "j/ar", "tar..gz"])
         fun `rejeita extensao invalida mesmo apos normalizacao`(ext: String) {
-            assertFailsWith<InvalidArtifactException> { build(extension = ext) }
+            assertFailsWith<InvalidArtifactException> { artifact(extension = ext) }
         }
 
         @Test
         fun `rejeita artifactFileName com path traversal`() {
-            assertFailsWith<InvalidArtifactException> { build(artifactFileName = "../../x") }
+            assertFailsWith<InvalidArtifactException> { artifact(artifactFileName = "../../x") }
         }
 
         @Test
         fun `rejeita type em branco`() {
-            assertFailsWith<InvalidArtifactException> { build(type = " ") }
+            assertFailsWith<InvalidArtifactException> { artifact(type = " ") }
         }
 
         @ParameterizedTest
         @ValueSource(strings = ["", " ", "1.4 0", "../1.0", "1/0"])
         fun `rejeita version invalida`(version: String) {
             // ajuste o tipo da excecao se Version.parse lancar outra
-            assertFailsWith<Exception> { build(version = version) }
+            assertFailsWith<Exception> { artifact(version = version) }
         }
 
         @Test
         fun `aceita versions com prerelease e build`() {
-            build(version = "1.4.0-rc1")
-            build(version = "1.4.0+build7")
+            artifact(version = "1.4.0-rc1")
+            artifact(version = "1.4.0+build7")
         }
 
         @Test
         fun `rejeita channel invalido`() {
-            assertFailsWith<InvalidChannelException> { build(channel = "canal-que-nao-existe") }
+            assertFailsWith<InvalidChannelException> { artifact(channel = "canal-que-nao-existe") }
         }
     }
 }

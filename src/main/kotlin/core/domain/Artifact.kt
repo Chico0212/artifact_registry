@@ -27,7 +27,7 @@ data class Artifact(
 
     fun fileName(): String = when {
         !artifactFileName.isNullOrBlank() -> artifactFileName
-        !extension.isNullOrBlank() -> "$id.$extension"
+        !extension.isNullOrBlank() -> if (extension.startsWith(".")) "$id$extension" else "$id.$extension"
         else -> id
     }
 
@@ -54,8 +54,8 @@ data class Artifact(
             artifactDateTime = artifactDateTime,
             version = Version.parse(version),
             channel = Channel.fromEntry(channel),
-            artifactFileName = artifactFileName?.takeIf { it.isNotBlank() },
-            extension = extension?.trim()?.removePrefix(".")?.takeIf { it.isNotEmpty() },
+            artifactFileName = artifactFileName.takeIf { !it.isNullOrBlank() },
+            extension = extension.takeIf { !it.isNullOrBlank() && it != "." }?.trim()?.removePrefix("."),
             type = type,
         )
     }
