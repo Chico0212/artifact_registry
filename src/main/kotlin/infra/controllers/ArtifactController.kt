@@ -71,7 +71,7 @@ class ArtifactController(
 
     @PutMapping("/rollback")
     fun rollbackArtifact(@ModelAttribute request: ArtifactRollbackRequest): ResponseEntity<ArtifactResponse> {
-        val artifact = rollbackArtifactUseCase.rollback(request.toDomain())
+        val artifact = rollbackArtifactUseCase.rollback(request.id, request.version)
 
         val response = ArtifactResponse(
             id = artifact.id,
@@ -95,5 +95,11 @@ class ArtifactController(
     fun findArtifactMetadata(@PathVariable artifactId: String): ResponseEntity<ArtifactResponse> {
         val artifact = findArtifactMetadataUseCase.findArtifactMetadata(artifactId)
         return ResponseEntity.ok().body(ArtifactResponse.fromModel(artifact, baseUrl))
+    }
+
+    @GetMapping("/versions/{artifactId}")
+    fun findArtifactVersionsMetadata(@PathVariable artifactId: String): ResponseEntity<List<ArtifactResponse>> {
+        val versions = findArtifactMetadataUseCase.findArtifactVersionsMetadata(artifactId)
+        return ResponseEntity.ok().body(versions.map { ArtifactResponse.fromModel(it, baseUrl) })
     }
 }

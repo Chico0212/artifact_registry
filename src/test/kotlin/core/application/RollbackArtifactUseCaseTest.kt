@@ -63,7 +63,7 @@ class RollbackArtifactUseCaseTest {
     fun `deve promover a versao informada como estavel`() {
         val (v1, _) = seedTwoVersions()
 
-        useCase.rollback(v1)
+        useCase.rollback(v1.id, v1.version.toString())
 
         val stable = stableVersionRepository.findStableVersion(v1.id)
         assertNotNull(stable)
@@ -75,7 +75,7 @@ class RollbackArtifactUseCaseTest {
     fun `deve manter apenas uma versao estavel por artefato apos o rollback`() {
         val (v1, _) = seedTwoVersions()
 
-        useCase.rollback(v1)
+        useCase.rollback(v1.id, v1.version.toString())
 
         assertEquals(1, stableVersionRepository.findAll().size)
     }
@@ -84,7 +84,7 @@ class RollbackArtifactUseCaseTest {
     fun `deve notificar o artefato que sofreu rollback`() {
         val (v1, _) = seedTwoVersions()
 
-        useCase.rollback(v1)
+        useCase.rollback(v1.id, v1.version.toString())
 
         assertEquals(listOf(v1), notificationService.notifiedArtifacts)
     }
@@ -93,7 +93,7 @@ class RollbackArtifactUseCaseTest {
     fun `deve retornar o artefato encontrado no repositorio`() {
         val (v1, _) = seedTwoVersions()
 
-        val returned = useCase.rollback(v1)
+        val returned = useCase.rollback(v1.id, v1.version.toString())
 
         assertEquals(v1, returned)
     }
@@ -102,7 +102,7 @@ class RollbackArtifactUseCaseTest {
     fun `nao deve alterar os artefatos armazenados no repositorio`() {
         val (v1, v2) = seedTwoVersions()
 
-        useCase.rollback(v1)
+        useCase.rollback(v1.id, v1.version.toString())
 
         assertEquals(2, artifactRepository.getArtifactRepositorySize(v1.id))
         assertEquals(v1, artifactRepository.find(v1.id, v1.version.toString()))
@@ -114,7 +114,7 @@ class RollbackArtifactUseCaseTest {
         val (v1, _) = seedTwoVersions()
         val before = Instant.now()
 
-        useCase.rollback(v1)
+        useCase.rollback(v1.id, v1.version.toString())
 
         val stable = stableVersionRepository.findStableVersion(v1.id)!!
         assertFalse(stable.lastModified.isBefore(before))
@@ -124,7 +124,7 @@ class RollbackArtifactUseCaseTest {
     fun `deve fazer rollback para a versao que ja e a estavel sem erro`() {
         val (_, v2) = seedTwoVersions()
 
-        val returned = useCase.rollback(v2)
+        val returned = useCase.rollback(v2.id, v2.version.toString())
 
         assertEquals(v2, returned)
         assertEquals("2", stableVersionRepository.findStableVersion(v2.id)!!.version.toString())
@@ -136,7 +136,7 @@ class RollbackArtifactUseCaseTest {
         val (a1, _) = seedTwoVersions(id = "A")
         seedTwoVersions(id = "B")
 
-        useCase.rollback(a1)
+        useCase.rollback(a1.id, a1.version.toString())
 
         assertEquals("1", stableVersionRepository.findStableVersion("A")!!.version.toString())
         assertEquals("2", stableVersionRepository.findStableVersion("B")!!.version.toString())
@@ -149,7 +149,7 @@ class RollbackArtifactUseCaseTest {
         val missing = buildArtifact(id = "404", version = "9")
 
         val ex = assertThrows<ArtifactNotFoundException> {
-            useCase.rollback(missing)
+            useCase.rollback(missing.id, missing.version.toString())
         }
 
         assertTrue(ex.message!!.contains("404"))
@@ -162,7 +162,7 @@ class RollbackArtifactUseCaseTest {
         val wrongVersion = buildArtifact(id = "1", version = "99")
 
         assertThrows<ArtifactNotFoundException> {
-            useCase.rollback(wrongVersion)
+            useCase.rollback(wrongVersion.id, wrongVersion.version.toString())
         }
     }
 
@@ -171,7 +171,7 @@ class RollbackArtifactUseCaseTest {
         seedTwoVersions()
         val missing = buildArtifact(id = "1", version = "99")
 
-        assertThrows<ArtifactNotFoundException> { useCase.rollback(missing) }
+        assertThrows<ArtifactNotFoundException> { useCase.rollback(missing.id, missing.version.toString()) }
 
         // a versão estável anterior permanece intacta
         assertEquals("2", stableVersionRepository.findStableVersion("1")!!.version.toString())
@@ -182,7 +182,7 @@ class RollbackArtifactUseCaseTest {
     fun `nao deve criar versao estavel quando o artefato nao existe e nao havia estavel`() {
         val missing = buildArtifact(id = "404", version = "1")
 
-        assertThrows<ArtifactNotFoundException> { useCase.rollback(missing) }
+        assertThrows<ArtifactNotFoundException> { useCase.rollback(missing.id, missing.version.toString()) }
 
         assertNull(stableVersionRepository.findStableVersion("404"))
         assertTrue(stableVersionRepository.findAll().isEmpty())
@@ -197,7 +197,7 @@ class RollbackArtifactUseCaseTest {
         }
 
         assertThrows<IllegalStateException> {
-            buildUseCase(failingNotification).rollback(v1)
+            buildUseCase(failingNotification).rollback(v1.id, v1.version.toString())
         }
     }
 }

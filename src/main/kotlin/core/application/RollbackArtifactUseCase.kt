@@ -2,6 +2,7 @@ package core.application
 
 import core.domain.Artifact
 import core.domain.StableVersion
+import core.domain.Version
 import core.external.exceptions.ArtifactNotFoundException
 import core.external.repositories.ArtifactRepository
 import core.external.repositories.StableVersionRepository
@@ -13,19 +14,19 @@ class RollbackArtifactUseCase(
     private val artifactRepository: ArtifactRepository,
     private val notificationService: NotificationService
 ) {
-    fun rollback(artifact: Artifact): Artifact {
-        val currentArtifact = artifactRepository.find(artifact.id, artifact.version.toString())
-            ?: throw ArtifactNotFoundException("A versão ${artifact.version} do artefato ${artifact.id} não foi encontrada.")
+    fun rollback(id: String, version: String): Artifact {
+        val currentArtifact = artifactRepository.find(id, version)
+            ?: throw ArtifactNotFoundException("A versão $version do artefato $id não foi encontrada.")
 
         val currentStableVersion = StableVersion(
-            artifactId = artifact.id,
-            version = artifact.version,
+            artifactId = id,
+            version = Version.parse(version),
             lastModified = Instant.now()
         )
 
         stableVersionRepository.promote(currentStableVersion)
 
-        notificationService.notify(artifact)
+        notificationService.notify(currentArtifact)
 
         return currentArtifact
     }

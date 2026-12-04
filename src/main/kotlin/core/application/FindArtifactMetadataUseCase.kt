@@ -22,4 +22,12 @@ class FindArtifactMetadataUseCase(
         val stableVersion = stableVersionRepository.findStableVersion(artifactId) ?: throw StableVersionNotFoundException("Nenhuma versão estável para o artefato $artifactId encontrada")
         return artifactRepository.find(artifactId, stableVersion.version.toString()) ?: throw ArtifactNotFoundException("Nenhum artefato $artifactId encontrado para a versão ${stableVersion.version}")
     }
+
+    fun findArtifactVersionsMetadata(artifactId: String): List<Artifact> {
+        val versions = artifactRepository.findVersions(artifactId)
+
+        if (versions.isEmpty()) throw ArtifactNotFoundException("Nenhuma versão encontrada para o artefato $artifactId")
+
+        return versions
+    }
 }

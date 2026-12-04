@@ -13,22 +13,13 @@ data class ArtifactRequest(
     val channel: String,
     val dateTime: OffsetDateTime
 ) {
-    fun toDomain(): Artifact {
-        val originalFilename = file.originalFilename ?: ""
-        val extension = if (originalFilename.contains(".")) {
-            originalFilename.substringAfterLast(".").lowercase()
-        } else {
-            ""
-        }
-
-        return Artifact.build(
-            id = id,
-            artifactDateTime = dateTime.toInstant(),
-            version = version,
-            extension = extension,
-            channel = channel,
-            artifactFileName = originalFilename,
-            type = "TODO()",
-        )
-    }
+    fun toDomain() = Artifact.build(
+        id = id,
+        artifactDateTime = dateTime.toInstant(),
+        version = version,
+//            extension = extension,
+        channel = channel,
+        artifactFileName = file.originalFilename ?: "",
+//            type = "TODO()",
+    )
 }

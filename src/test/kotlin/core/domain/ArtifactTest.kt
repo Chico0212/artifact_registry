@@ -26,16 +26,14 @@ class ArtifactTest {
         version: String = VALID_VERSION,
         channel: String = VALID_CHANNEL,
         artifactFileName: String? = null,
-        extension: String? = null,
-        type: String = "application",
     ) = Artifact.build(
         id = id,
         artifactDateTime = NOW,
         version = version,
         channel = channel,
         artifactFileName = artifactFileName,
-        extension = extension,
-        type = type,
+//        extension = extension,
+//        type = type,
     )
 
     // ------------------------------------------------------------------
@@ -75,37 +73,6 @@ class ArtifactTest {
     }
 
     @Nested
-    inner class Extension {
-
-        @ParameterizedTest
-        @ValueSource(strings = ["jar", "tar.gz", "a.b.c", "J4R"])
-        fun `aceita extensoes validas`(ext: String) {
-            assertEquals(ext, artifact(extension = ext).extension)
-        }
-
-        @Test
-        fun `aceita extensao nula`() {
-            assertNull(artifact(extension = null).extension)
-        }
-
-        @Test
-        fun `aceita extensao com 20 caracteres`() {
-            artifact(extension = "a".repeat(20))
-        }
-
-        @Test
-        fun `rejeita extensao com 21 caracteres`() {
-            assertFailsWith<InvalidArtifactException> { artifact(extension = "a".repeat(21)) }
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = ["j/ar", "jar.", "tar..gz", "ja r", "..", "j\\ar", "../x"])
-        fun `rejeita extensoes invalidas`(ext: String) {
-            assertFailsWith<InvalidArtifactException> { artifact(extension = ext) }
-        }
-    }
-
-    @Nested
     inner class ArtifactFileName {
 
         @ParameterizedTest
@@ -131,27 +98,6 @@ class ArtifactTest {
         }
     }
 
-    @Nested
-    inner class Type {
-
-        @Test
-        fun `aceita type com 1 e com 100 caracteres`() {
-            artifact(type = "a")
-            artifact(type = "a".repeat(100))
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = ["", " ", "   ", "\t", "\n"])
-        fun `rejeita type em branco`(type: String) {
-            assertFailsWith<InvalidArtifactException> { artifact(type = type) }
-        }
-
-        @Test
-        fun `rejeita type com 101 caracteres`() {
-            assertFailsWith<InvalidArtifactException> { artifact(type = "a".repeat(101)) }
-        }
-    }
-
     // ------------------------------------------------------------------
     // fileName() e objectStorageKey()
     // ------------------------------------------------------------------
@@ -161,13 +107,8 @@ class ArtifactTest {
 
         @Test
         fun `usa artifactFileName quando informado, mesmo com extension`() {
-            val a = artifact(artifactFileName = "custom.bin", extension = "jar")
+            val a = artifact(artifactFileName = "custom.bin")
             assertEquals("custom.bin", a.fileName())
-        }
-
-        @Test
-        fun `usa id mais extension quando nao ha artifactFileName`() {
-            assertEquals("app.tar.gz", artifact(extension = "tar.gz").fileName())
         }
 
         @Test
@@ -181,20 +122,20 @@ class ArtifactTest {
 
         @Test
         fun `monta chave com id, version e nome do arquivo`() {
-            val a = artifact(id = "app", version = "1.4.0", extension = "jar")
-            assertEquals("app/1.4.0/app.jar", a.objectStorageKey())
+            val a = artifact(id = "app", version = "1.4.0")
+            assertEquals("app/1.4.0/app", a.objectStorageKey())
         }
 
         @Test
         fun `preserva ponto interno da extensao`() {
-            val a = artifact(id = "app", extension = "tar.gz")
+            val a = artifact(id = "app", artifactFileName = "app.tar.gz")
             assertEquals("app/$VALID_VERSION/app.tar.gz", a.objectStorageKey())
         }
 
         @Test
         fun `preserva metadados de versao`() {
             // exige que Version.parse aceite "+build7"
-            val a = artifact(id = "app", version = "1.4.0+build7", extension = "tar.gz")
+            val a = artifact(id = "app", version = "1.4.0+build7", artifactFileName = "app.tar.gz")
             assertEquals("app/1.4.0+build7/app.tar.gz", a.objectStorageKey())
         }
 
@@ -213,7 +154,7 @@ class ArtifactTest {
 
         @Test
         fun `chave nunca contem segmento de path traversal`() {
-            val key = artifact(id = "app", extension = "tar.gz", artifactFileName = "a..b").objectStorageKey()
+            val key = artifact(id = "app", artifactFileName = "a..b").objectStorageKey()
             assertEquals(3, key.split("/").size)
             assertNotEquals("..", key.split("/").first { it.contains("..") }.takeIf { it == ".." })
         }
@@ -233,27 +174,27 @@ class ArtifactTest {
             assertEquals(Channel.fromEntry(VALID_CHANNEL), a.channel)
         }
 
-        @Test
-        fun `remove ponto inicial da extensao`() {
-            assertEquals("jar", artifact(extension = ".jar").extension)
-        }
+//        @Test
+//        fun `remove ponto inicial da extensao`() {
+//            assertEquals("jar", artifact(extension = ".jar").extension)
+//        }
 
-        @Test
-        fun `aplica trim na extensao`() {
-            assertEquals("jar", artifact(extension = "  jar ").extension)
-        }
+//        @Test
+//        fun `aplica trim na extensao`() {
+//            assertEquals("jar", artifact(extension = "  jar ").extension)
+//        }
+//
+//        @Test
+//        fun `preserva pontos internos da extensao`() {
+//            assertEquals("tar.gz", artifact(extension = "tar.gz").extension)
+//            assertEquals("tar.gz", artifact(extension = ".tar.gz").extension)
+//        }
 
-        @Test
-        fun `preserva pontos internos da extensao`() {
-            assertEquals("tar.gz", artifact(extension = "tar.gz").extension)
-            assertEquals("tar.gz", artifact(extension = ".tar.gz").extension)
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = ["", " ", "   ", "."])
-        fun `extensao em branco ou so ponto vira null`(ext: String) {
-            assertNull(artifact(extension = ext).extension)
-        }
+//        @ParameterizedTest
+//        @ValueSource(strings = ["", " ", "   ", "."])
+//        fun `extensao em branco ou so ponto vira null`(ext: String) {
+//            assertNull(artifact(extension = ext).extension)
+//        }
 
         @ParameterizedTest
         @ValueSource(strings = ["", " ", "   "])
@@ -262,10 +203,10 @@ class ArtifactTest {
         }
 
         @Test
-        fun `artifactFileName nulo continua nulo e nome e calculado por fileName`() {
-            val a = artifact(extension = ".jar")
+        fun `artifactFileName nulo continua nulo e nome e calculado por fileName deve ser igual ao id do artefato`() {
+            val a = artifact()
             assertNull(a.artifactFileName)
-            assertEquals("app.jar", a.fileName())
+            assertEquals("app", a.fileName())
         }
 
         @Test
@@ -282,21 +223,21 @@ class ArtifactTest {
             assertFailsWith<InvalidArtifactException> { artifact(id = "../x") }
         }
 
-        @ParameterizedTest
-        @ValueSource(strings = ["..jar", "j/ar", "tar..gz"])
-        fun `rejeita extensao invalida mesmo apos normalizacao`(ext: String) {
-            assertFailsWith<InvalidArtifactException> { artifact(extension = ext) }
-        }
+//        @ParameterizedTest
+//        @ValueSource(strings = ["..jar", "j/ar", "tar..gz"])
+//        fun `rejeita extensao invalida mesmo apos normalizacao`(ext: String) {
+//            assertFailsWith<InvalidArtifactException> { artifact() }
+//        }
 
         @Test
         fun `rejeita artifactFileName com path traversal`() {
             assertFailsWith<InvalidArtifactException> { artifact(artifactFileName = "../../x") }
         }
 
-        @Test
-        fun `rejeita type em branco`() {
-            assertFailsWith<InvalidArtifactException> { artifact(type = " ") }
-        }
+//        @Test
+//        fun `rejeita type em branco`() {
+//            assertFailsWith<InvalidArtifactException> { artifact(type = " ") }
+//        }
 
         @ParameterizedTest
         @ValueSource(strings = ["", " ", "1.4 0", "../1.0", "1/0"])

@@ -19,17 +19,16 @@ class ArtifactRepositoryImpl(
         ArtifactModel(
             artifactId = rs.getString("id"),
             version = rs.getString("version"),
-            extension = rs.getString("extension"),
             objectKey = rs.getString("object_key"),
             artifactTimestamp = rs.getObject("artifact_timestamp", OffsetDateTime::class.java),
         )
     }
 
     override fun add(artifact: Artifact) {
+        // TODO: O banco não guarda o filename
         val params = MapSqlParameterSource()
             .addValue("id", artifact.id)
             .addValue("version", artifact.version.toString())
-            .addValue("extension", artifact.extension)
             .addValue("object_key", artifact.objectStorageKey())
             .addValue(
                 "artifact_timestamp",
@@ -38,8 +37,8 @@ class ArtifactRepositoryImpl(
 
         jdbcTemplate.update(
             """
-                INSERT INTO artifact (id, version, extension, object_key, artifact_timestamp)
-                VALUES (:id, :version, :extension, :object_key, :artifact_timestamp)
+                INSERT INTO artifact (id, version, object_key, artifact_timestamp)
+                VALUES (:id, :version, :object_key, :artifact_timestamp)
             """.trimIndent(),
             params,
         )
@@ -65,7 +64,7 @@ class ArtifactRepositoryImpl(
 
         return jdbcTemplate.query(
             """
-                SELECT id, version, extension, object_key, artifact_timestamp
+                SELECT id, version, object_key, artifact_timestamp
                 FROM artifact
                 WHERE id = :id
                 ORDER BY artifact_timestamp DESC
@@ -82,7 +81,7 @@ class ArtifactRepositoryImpl(
 
         return jdbcTemplate.query(
             """
-                SELECT id, version, extension, object_key, artifact_timestamp
+                SELECT id, version, object_key, artifact_timestamp
                 FROM artifact
                 WHERE id = :id AND version = :version
             """.trimIndent(),
@@ -94,7 +93,7 @@ class ArtifactRepositoryImpl(
     override fun findAll(): List<Artifact> =
         jdbcTemplate.query(
             """
-                SELECT id, version, extension, object_key, artifact_timestamp
+                SELECT id, version, object_key, artifact_timestamp
                 FROM artifact
                 ORDER BY id, artifact_timestamp DESC
             """.trimIndent(),

@@ -16,8 +16,6 @@ data class ArtifactRollbackRequest(
             version = version,
             artifactDateTime = dateTime.toInstant(),
             channel = "STABLE",
-            artifactFileName = null,
-            extension = null,
-            type = ""
+            artifactFileName = null
         )
 }

@@ -6,7 +6,7 @@ Este documento tem como objetivo esclarecer o propósito e o funcionamento do ve
 
 ## Problema
 
-Atualmente, não há controle sobre as versões dos artefatos disponibilizados, especialmente dos plugins. Embora seja possível recuperá-las via Git, a busca é trabalhosa, pois exige verificar commit a commit, ou buscar através issues de atualização. Consequentemente, o rollback de versões é sempre custoso.
+Atualmente, não há controle sobre as versões dos artefatos disponibilizados, especialmente dos plugins. Embora seja possível recuperá-las via Git, a busca é trabalhosa, pois exige verificar commit a commit, ou buscar através issues de atualização. Consequentemente, o rollback de versões é quase sempre custoso.
 
 Outro ponto relevante é a forma de disponibilização: o upload é feito no Bitrix e o link de download é publicado no site de produtos. Essa abordagem é limitada, pois, além de criar dependência do Bitrix, não permite a disponibilização de metadados, como data e versão.
 

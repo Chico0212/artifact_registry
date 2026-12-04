@@ -30,6 +30,7 @@ class UploadArtifactUseCaseTest {
         artifactRepository = MockArtifactRepository()
         resourceService = MockResourceService()
         stableVersionRepository = MockStableVersionRepository()
+
         useCase = buildUseCase()
     }
 

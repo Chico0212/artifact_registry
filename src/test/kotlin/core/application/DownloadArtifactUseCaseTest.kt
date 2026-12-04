@@ -58,7 +58,7 @@ class DownloadArtifactUseCaseTest {
 
         val file = useCase.download(artifact.id, artifact.version)
 
-        assertEquals("${artifact.id}.${artifact.extension}", file.fileName)
+        assertEquals(artifact.fileName(), file.fileName)
         assertEquals(content.size.toLong(), file.size)
         assertTrue(content.contentEquals(file.content))
     }
@@ -71,7 +71,7 @@ class DownloadArtifactUseCaseTest {
 
         val file = useCase.download(artifact.id)
 
-        assertEquals("${artifact.id}.${artifact.extension}", file.fileName)
+        assertEquals(artifact.fileName(), file.fileName)
         assertEquals(content.size.toLong(), file.size)
         assertTrue(content.contentEquals(file.content))
     }
@@ -130,7 +130,7 @@ class DownloadArtifactUseCaseTest {
 
     @Test
     fun `deve usar somente o id como nome quando nao ha extensao nem artifactFileName`() {
-        val artifact = buildArtifact(extension = null)
+        val artifact = buildArtifact()
         uploadUseCase.upload(artifact, "conteúdo".toByteArray())
 
         assertEquals(artifact.id, useCase.download(artifact.id).fileName)

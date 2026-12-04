@@ -24,3 +24,6 @@ drop:
 
 status:
 	$(LIQUIBASE) status
+
+rollback:
+	$(LIQUIBASE) rollback-count --count=1
